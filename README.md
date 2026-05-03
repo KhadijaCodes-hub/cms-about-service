@@ -102,3 +102,6 @@ The database comes pre-seeded with sample company data:
 - **Team Size:** 200+
 - **Clients:** 500+
 
+## License
+
+MIT

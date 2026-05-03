@@ -1,17 +1,14 @@
-"""
-Database Setup Script - Creates 'about' table and inserts seed data
-Run: python setup_db.py
-"""
-
 import psycopg2
+import os
+from dotenv import load_dotenv
 
-# ─── APNI SETTINGS ─────────────────────────────────────────
-DB_HOST     = "localhost"
-DB_PORT     = "5432"
-DB_NAME     = "cms_db"
-DB_USER     = "postgres"
-DB_PASSWORD = "postgrespass"   # ← apna password yahan likho
-# ───────────────────────────────────────────────────────────
+load_dotenv()
+
+DB_HOST = os.getenv('DB_HOST', 'localhost')
+DB_PORT = os.getenv('DB_PORT', '5432')
+DB_NAME = os.getenv('DB_NAME', 'cms_db')
+DB_USER = os.getenv('DB_USER', 'postgres')
+DB_PASSWORD = os.getenv('DB_PASSWORD')
 
 def setup():
     print("\n" + "="*50)
@@ -28,7 +25,6 @@ def setup():
         cur = conn.cursor()
         print("\n✅ Connected to database.\n")
 
-        # Step 1: Create table
         print("[1] Creating 'about' table...")
         cur.execute("""
             CREATE TABLE IF NOT EXISTS about (
@@ -44,7 +40,6 @@ def setup():
         """)
         print("    ✅ Table created.")
 
-        # Step 2: Create trigger function
         print("[2] Creating auto-update trigger...")
         cur.execute("""
             CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -68,7 +63,6 @@ def setup():
         """)
         print("    ✅ Trigger created.")
 
-        # Step 3: Check if data already exists
         print("[3] Checking for existing data...")
         cur.execute("SELECT COUNT(*) FROM about;")
         count = cur.fetchone()[0]

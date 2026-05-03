@@ -9,9 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <style>
-    /* ═══════════════════════════════════════════
-       RESET & VARIABLES
-    ═══════════════════════════════════════════ */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -38,9 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* ═══════════════════════════════════════════
-       LOADING SCREEN
-    ═══════════════════════════════════════════ */
     #loader {
       position: fixed; inset: 0;
       background: var(--ink);
@@ -69,9 +63,6 @@
 
     @keyframes expand { from { width: 40px; } to { width: 100px; } }
 
-    /* ═══════════════════════════════════════════
-       NAV
-    ═══════════════════════════════════════════ */
     nav {
       position: fixed; top: 0; left: 0; right: 0;
       z-index: 100;
@@ -142,7 +133,6 @@
     .nav-admin::after { display: none !important; }
     .nav-admin:hover { background: var(--ink2) !important; color: var(--cream) !important; }
 
-    /* hamburger */
     .hamburger {
       display: none;
       flex-direction: column; gap: 5px;
@@ -188,9 +178,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* ═══════════════════════════════════════════
-       HERO
-    ═══════════════════════════════════════════ */
     #hero {
       min-height: 100svh;
       display: grid;
@@ -327,9 +314,6 @@
       pointer-events: none;
     }
 
-    /* ═══════════════════════════════════════════
-       MARQUEE STRIP
-    ═══════════════════════════════════════════ */
     .marquee-strip {
       background: var(--ink);
       padding: 16px 0;
@@ -361,9 +345,6 @@
 
     @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-    /* ═══════════════════════════════════════════
-       ABOUT SECTION
-    ═══════════════════════════════════════════ */
     #about-story {
       padding: clamp(60px, 10vw, 120px) clamp(24px, 5vw, 72px);
       display: grid;
@@ -416,7 +397,6 @@
 
     .story-body p + p { margin-top: 20px; }
 
-    /* Feature grid */
     .feature-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -452,9 +432,6 @@
       color: var(--ink3);
     }
 
-    /* ═══════════════════════════════════════════
-       MISSION & VISION
-    ═══════════════════════════════════════════ */
     #mission-vision {
       position: relative;
       background: var(--ink);
@@ -462,7 +439,6 @@
       padding: clamp(60px, 10vw, 120px) clamp(24px, 5vw, 72px);
     }
 
-    /* Decorative circle */
     #mission-vision::before {
       content: '';
       position: absolute;
@@ -578,9 +554,6 @@
 
     .mv-card:hover .mv-card-accent { transform: scaleX(1); }
 
-    /* ═══════════════════════════════════════════
-       TIMELINE / VALUES
-    ═══════════════════════════════════════════ */
     #values {
       padding: clamp(60px, 10vw, 120px) clamp(24px, 5vw, 72px);
       max-width: 1300px;
@@ -632,9 +605,6 @@
       color: var(--ink3);
     }
 
-    /* ═══════════════════════════════════════════
-       CTA BAND
-    ═══════════════════════════════════════════ */
     #cta-band {
       background: var(--gold);
       padding: clamp(48px, 8vw, 80px) clamp(24px, 5vw, 72px);
@@ -673,9 +643,6 @@
 
     .btn-dark:hover { background: var(--ink2); }
 
-    /* ═══════════════════════════════════════════
-       FOOTER
-    ═══════════════════════════════════════════ */
     footer {
       background: var(--ink);
       padding: clamp(32px, 5vw, 52px) clamp(24px, 5vw, 72px);
@@ -750,9 +717,6 @@
 
     .footer-admin-link:hover { opacity: 1; }
 
-    /* ═══════════════════════════════════════════
-       ERROR STATE
-    ═══════════════════════════════════════════ */
     #errorState {
       display: none;
       min-height: 80vh;
@@ -781,9 +745,6 @@
 
     #errorState p { color: var(--ink3); max-width: 360px; line-height: 1.7; }
 
-    /* ═══════════════════════════════════════════
-       ANIMATIONS
-    ═══════════════════════════════════════════ */
     @keyframes slideUp {
       from { opacity: 0; transform: translateY(28px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -805,9 +766,6 @@
       transform: translateY(0);
     }
 
-    /* ═══════════════════════════════════════════
-       RESPONSIVE
-    ═══════════════════════════════════════════ */
     @media (max-width: 1024px) {
       #about-story {
         grid-template-columns: 1fr;
@@ -881,20 +839,17 @@
 </head>
 <body>
 
-<!-- Loader -->
 <div id="loader">
   <div class="loader-word" id="loaderWord">Loading</div>
   <div class="loader-line"></div>
 </div>
 
-<!-- Error State -->
 <div id="errorState">
   <div class="error-icon">404</div>
   <h2>Could not load content</h2>
   <p>The backend server may not be running. Start Flask on port 5000 and refresh this page.</p>
 </div>
 
-<!-- NAV -->
 <nav id="navbar">
   <a class="nav-brand" href="about.html" id="navBrand">
     Nexa<span>Core</span>
@@ -910,7 +865,6 @@
   </button>
 </nav>
 
-<!-- Mobile Menu -->
 <div class="mobile-menu" id="mobileMenu">
   <a href="#">About</a>
   <a href="#about-story">Our Story</a>
@@ -918,7 +872,6 @@
   <a href="admin.html">Admin Panel →</a>
 </div>
 
-<!-- HERO -->
 <section id="hero">
   <div class="hero-left">
     <div class="hero-eyebrow">
@@ -947,7 +900,6 @@
   </div>
 </section>
 
-<!-- MARQUEE -->
 <div class="marquee-strip">
   <div class="marquee-track" id="marqueeTrack">
     <span class="marquee-item"><span class="marquee-dot"></span>Innovation</span>
@@ -965,7 +917,6 @@
   </div>
 </div>
 
-<!-- OUR STORY -->
 <section id="about-story">
   <div class="story-left reveal">
     <div class="section-tag">Our Story</div>

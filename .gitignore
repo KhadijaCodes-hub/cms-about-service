@@ -1,0 +1,10 @@
+.env
+.env.local
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+uploads/*
+!uploads/.gitkeep
+.vscode/
+*.swp

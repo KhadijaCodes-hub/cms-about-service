@@ -1,12 +1,4 @@
-"""
-About Page CMS - Flask Backend
-Endpoints:
-  GET  /about       → Fetch about data
-  PUT  /about       → Update about content
-  POST /about/upload → Upload image
-"""
-
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import psycopg2
 import psycopg2.extras
@@ -14,47 +6,41 @@ import os
 import uuid
 from datetime import datetime
 from werkzeug.utils import secure_filename
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
-CORS(app)  # Allow all origins for development
+CORS(app)
 
-# ─── Configuration ──────────────────────────────────────────
 app.config['UPLOAD_FOLDER'] = 'uploads'
-app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5 MB limit
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-# ─── Database Configuration ─────────────────────────────────
 DB_CONFIG = {
-    'host':     os.environ.get('DB_HOST', 'localhost'),
-    'port':     os.environ.get('DB_PORT', '5432'),
-    'dbname':   os.environ.get('DB_NAME', 'cms_db'),
-    'user':     os.environ.get('DB_USER', 'postgres'),
-    'password': os.environ.get('DB_PASSWORD', 'postgrespass'),
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'port': os.getenv('DB_PORT', '5432'),
+    'dbname': os.getenv('DB_NAME', 'cms_db'),
+    'user': os.getenv('DB_USER', 'postgres'),
+    'password': os.getenv('DB_PASSWORD'),
 }
 
 
 def get_db_connection():
-    """Create and return a new database connection."""
     conn = psycopg2.connect(**DB_CONFIG)
     conn.autocommit = False
     return conn
 
 
 def allowed_file(filename):
-    """Check if the file extension is allowed."""
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
-# ─── Validation ─────────────────────────────────────────────
 REQUIRED_FIELDS = ['company_name', 'headline', 'description', 'mission', 'vision']
 
 def validate_about_data(data):
-    """
-    Validate incoming about data.
-    Returns (is_valid: bool, errors: list)
-    """
     errors = []
 
     for field in REQUIRED_FIELDS:
@@ -71,11 +57,8 @@ def validate_about_data(data):
     return len(errors) == 0, errors
 
 
-# ─── Routes ─────────────────────────────────────────────────
-
 @app.route('/', methods=['GET'])
 def index():
-    """Health check."""
     return jsonify({
         'status': 'running',
         'message': 'About Page CMS API is live.',
@@ -89,10 +72,6 @@ def index():
 
 @app.route('/about', methods=['GET'])
 def get_about():
-    """
-    GET /about
-    Fetch the single About record from the database.
-    """
     try:
         conn = get_db_connection()
         cursor = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
@@ -110,7 +89,6 @@ def get_about():
                 'data': None
             }), 404
 
-        # Convert datetime to ISO string for JSON serialization
         about_data = dict(row)
         if about_data.get('updated_at'):
             about_data['updated_at'] = about_data['updated_at'].isoformat()
@@ -138,14 +116,7 @@ def get_about():
 
 @app.route('/about', methods=['PUT'])
 def update_about():
-    """
-    PUT /about
-    Update the About record. Expects JSON body with:
-      company_name, headline, description, mission, vision
-      (optional) image_url
-    """
     try:
-        # Parse JSON body
         if not request.is_json:
             return jsonify({
                 'success': False,
@@ -155,7 +126,6 @@ def update_about():
 
         data = request.get_json()
 
-        # Validate
         is_valid, errors = validate_about_data(data)
         if not is_valid:
             return jsonify({
@@ -165,37 +135,33 @@ def update_about():
                 'data': None
             }), 422
 
-        # Extract & sanitize fields
         company_name = data['company_name'].strip()
-        headline     = data['headline'].strip()
-        description  = data['description'].strip()
-        mission      = data['mission'].strip()
-        vision       = data['vision'].strip()
-        image_url    = data.get('image_url', '').strip() or None
+        headline = data['headline'].strip()
+        description = data['description'].strip()
+        mission = data['mission'].strip()
+        vision = data['vision'].strip()
+        image_url = data.get('image_url', '').strip() or None
 
         conn = get_db_connection()
         cursor = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
 
-        # Check if a record exists
         cursor.execute("SELECT id FROM about ORDER BY id LIMIT 1;")
         existing = cursor.fetchone()
 
         if existing:
-            # UPDATE existing record
             cursor.execute("""
                 UPDATE about
                 SET company_name = %s,
-                    headline     = %s,
-                    description  = %s,
-                    mission      = %s,
-                    vision       = %s,
-                    image_url    = %s,
-                    updated_at   = CURRENT_TIMESTAMP
+                    headline = %s,
+                    description = %s,
+                    mission = %s,
+                    vision = %s,
+                    image_url = %s,
+                    updated_at = CURRENT_TIMESTAMP
                 WHERE id = %s
                 RETURNING *;
             """, (company_name, headline, description, mission, vision, image_url, existing['id']))
         else:
-            # INSERT first record
             cursor.execute("""
                 INSERT INTO about (company_name, headline, description, mission, vision, image_url)
                 VALUES (%s, %s, %s, %s, %s, %s)
@@ -234,10 +200,6 @@ def update_about():
 
 @app.route('/about/upload', methods=['POST'])
 def upload_image():
-    """
-    POST /about/upload
-    Upload an image file. Returns the URL/path of the uploaded file.
-    """
     try:
         if 'image' not in request.files:
             return jsonify({
@@ -259,14 +221,12 @@ def upload_image():
                 'message': f"File type not allowed. Allowed types: {', '.join(ALLOWED_EXTENSIONS)}",
             }), 400
 
-        # Generate unique filename
         ext = file.filename.rsplit('.', 1)[1].lower()
         unique_name = f"{uuid.uuid4().hex}.{ext}"
         safe_name = secure_filename(unique_name)
         file_path = os.path.join(app.config['UPLOAD_FOLDER'], safe_name)
         file.save(file_path)
 
-        # Return the URL (adjust base URL as needed)
         base_url = request.host_url.rstrip('/')
         image_url = f"{base_url}/uploads/{safe_name}"
 
@@ -284,15 +244,10 @@ def upload_image():
         }), 500
 
 
-# Serve uploaded files
-from flask import send_from_directory
-
 @app.route('/uploads/<filename>')
 def serve_upload(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
-
-# ─── Error Handlers ─────────────────────────────────────────
 
 @app.errorhandler(404)
 def not_found(e):

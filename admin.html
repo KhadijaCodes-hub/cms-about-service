@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — About CMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Variables ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f0f13;
+      --surface:   #17171f;
+      --surface2:  #1e1e28;
+      --border:    #2a2a38;
+      --accent:    #6c63ff;
+      --accent2:   #ff6584;
+      --success:   #00d9a3;
+      --error:     #ff4d6d;
+      --text:      #e8e8f0;
+      --muted:     #6b6b80;
+      --radius:    12px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0;
+      width: 240px;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 20px;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 36px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 4px;
+      text-decoration: none;
+    }
+
+    .nav-item.active, .nav-item:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .nav-item.active { color: var(--accent); }
+
+    .nav-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+
+    .nav-item.active .nav-dot { display: block; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-radius: 8px;
+    }
+
+    .admin-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .admin-info { font-size: 0.8rem; }
+    .admin-info strong { display: block; font-weight: 600; }
+    .admin-info span { color: var(--muted); font-size: 0.72rem; }
+
+    /* ── Main ── */
+    .main {
+      margin-left: 240px;
+      padding: 40px 48px;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .page-header h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 6px;
+    }
+
+    .last-updated {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    #lastUpdatedTime { color: var(--success); font-weight: 500; }
+
+    /* ── Toast Notification ── */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 999;
+      padding: 14px 20px;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 360px;
+      transform: translateX(120%);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .toast.show { transform: translateX(0); }
+
+    .toast.success { background: #0d2a22; border: 1px solid var(--success); color: var(--success); }
+    .toast.error   { background: #2a0d14; border: 1px solid var(--error);   color: var(--error);   }
+
+    .toast-icon { font-size: 1.1rem; }
+
+    /* ── Form Grid ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: block;
+      width: 4px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ── Form Elements ── */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .field label .req { color: var(--accent2); margin-left: 3px; }
+
+    .field input,
+    .field textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      padding: 11px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      resize: none;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+    }
+
+    .field input.error-field,
+    .field textarea.error-field {
+      border-color: var(--error);
+    }
+
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--error);
+      display: none;
+    }
+
+    .field-error.show { display: block; }
+
+    .char-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .char-count.warn { color: var(--accent2); }
+
+    /* ── Image Upload ── */
+    .image-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: flex-start; }
+
+    .upload-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s;
+    }
+
+    .upload-btn:hover { border-color: var(--accent); }
+
+    .image-preview-box {
+      margin-top: 12px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      height: 180px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-preview-box.visible { display: flex; }
+
+    .image-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .image-placeholder-box {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface2);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .image-placeholder-box.hidden { display: none; }
+
+    /* ── Submit Button ── */
+    .btn-submit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), #8b83ff);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .btn-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Loading Spinner ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Page Loader ── */
+    #pageLoader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 9999;
+      transition: opacity 0.4s;
+    }
+
+    #pageLoader.fade-out { opacity: 0; pointer-events: none; }
+
+    .loader-ring {
+      width: 48px; height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loader-text { font-size: 0.85rem; color: var(--muted); }
+
+    /* ── Upload progress ── */
+    .upload-progress {
+      font-size: 0.78rem;
+      color: var(--accent);
+      display: none;
+      margin-top: 4px;
+    }
+
+    .upload-progress.show { display: block; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .sidebar { width: 64px; padding: 20px 12px; }
+      .sidebar-logo, .sidebar-subtitle, .nav-item span,
+      .admin-info { display: none; }
+      .nav-item { justify-content: center; padding: 10px; }
+      .admin-avatar { margin: 0 auto; }
+      .admin-badge { justify-content: center; }
+      .main { margin-left: 64px; padding: 28px 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+    }
+
+    @media (max-width: 600px) {
+      .image-row { grid-template-columns: 1fr; }
+      .main { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Page Loader -->
+<div id="pageLoader">
+  <div class="loader-ring"></div>
+  <p class="loader-text">Loading CMS data…</p>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">CMS Admin</div>
+  <div class="sidebar-subtitle">Dashboard</div>
+
+  <a class="nav-item active" href="admin.html">
+    <div class="nav-dot"></div>
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <span>About Page</span>
+  </a>
+
+  <a class="nav-item" href="about.html">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Preview Page</span>
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="admin-badge">
+      <div class="admin-avatar">AD</div>
+      <div class="admin-info">
+        <strong>Admin</strong>
+        <span>Administrator</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+  <div class="page-header">
+    <div>
+      <h1>About Page <span>Editor</span></h1>
+      <p>Manage and update your company's About page content</p>
+    </div>
+    <div class="last-updated">
+      Last saved: <span id="lastUpdatedTime">—</span>
+    </div>
+  </div>
+
+  <form id="cmsForm" novalidate>
+
+    <!-- Basic Info Card -->
+    <div class="card">
+      <div class="card-title">Basic Information</div>
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Company Name <span class="req">*</span></label>
+          <input type="text" id="company_name" name="company_name" maxlength="255" placeholder="Your Company Name" />
+          <div class="field-error" id="err_company_name"></div>
+        </div>
+
+        <div class="field">
+          <label>Headline <span class="req">*</span></label>
+          <input type="text" id="headline" name="headline" maxlength="500" placeholder="Short intro line" />
+          <div class="field-error" id="err_headline"></div>
+        </div>
+
+        <div class="field full">
+          <label>Description <span class="req">*</span></label>
+          <textarea id="description" name="description" rows="5" placeholder="Full company description…"></textarea>
+          <div class="char-count" id="desc_count">0 characters</div>
+          <div class="field-error" id="err_description"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mission & Vision Card -->
+    <div class="card">
+      <div class="card-title">Mission & Vision</div>
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Mission <span class="req">*</span></label>
+          <textarea id="mission" name="mission" rows="4" placeholder="What drives your company…"></textarea>
+          <div class="field-error" id="err_mission"></div>
+        </div>
+
+        <div class="field">
+          <label>Vision <span class="req">*</span></label>
+          <textarea id="vision" name="vision" rows="4" placeholder="Where you're headed…"></textarea>
+          <div class="field-error" id="err_vision"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Image Card -->
+    <div class="card">
+      <div class="card-title">Company Image</div>
+
+      <div class="field full">
+        <label>Image URL or Upload</label>
+        <div class="image-row">
+          <input type="text" id="image_url" name="image_url" placeholder="https://example.com/image.jpg" />
+          <label class="upload-btn" for="imageFileInput">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            Upload
+          </label>
+          <input type="file" id="imageFileInput" accept="image/*" style="display:none" />
+        </div>
+        <p class="upload-progress" id="uploadProgress">⏳ Uploading image…</p>
+      </div>
+
+      <div class="image-placeholder-box" id="imagePlaceholderBox">
+        <div class="image-placeholder">
+          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>No image set</span>
+        </div>
+      </div>
+
+      <div class="image-preview-box" id="imagePreviewBox">
+        <img id="imagePreview" src="" alt="Preview" />
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn-submit" id="submitBtn">
+      <div class="spinner" id="btnSpinner"></div>
+      <span id="btnText">Save Changes</span>
+    </button>
+
+  </form>
+</main>
+
+<script>
+  // ── Config ──────────────────────────────────────────────
+  const API_BASE = 'http://127.0.0.1:5000';
+
+  // ── Utilities ───────────────────────────────────────────
+  function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const msg   = document.getElementById('toastMsg');
+    const icon  = document.getElementById('toastIcon');
+    msg.textContent  = message;
+    icon.textContent = type === 'success' ? '✓' : '✕';
+    toast.className  = `toast ${type} show`;
+    setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+
+  function setLoading(state) {
+    const btn     = document.getElementById('submitBtn');
+    const spinner = document.getElementById('btnSpinner');
+    const text    = document.getElementById('btnText');
+    btn.disabled  = state;
+    spinner.style.display = state ? 'block' : 'none';
+    text.textContent      = state ? 'Saving…' : 'Save Changes';
+  }
+
+  function showError(fieldId, message) {
+    const el = document.getElementById(`err_${fieldId}`);
+    if (el) { el.textContent = message; el.classList.add('show'); }
+    const input = document.getElementById(fieldId);
+    if (input) input.classList.add('error-field');
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.field-error').forEach(el => {
+      el.classList.remove('show'); el.textContent = '';
+    });
+    document.querySelectorAll('.error-field').forEach(el => {
+      el.classList.remove('error-field');
+    });
+  }
+
+  function formatDate(isoStr) {
+    if (!isoStr) return '—';
+    const d = new Date(isoStr);
+    return d.toLocaleString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  // ── Image Preview ────────────────────────────────────────
+  function updateImagePreview(url) {
+    const previewBox  = document.getElementById('imagePreviewBox');
+    const placeholder = document.getElementById('imagePlaceholderBox');
+    const img         = document.getElementById('imagePreview');
+
+    if (url && url.trim()) {
+      img.src = url.trim();
+      img.onerror = () => {
+        previewBox.classList.remove('visible');
+        placeholder.classList.remove('hidden');
+      };
+      img.onload = () => {
+        previewBox.classList.add('visible');
+        placeholder.classList.add('hidden');
+      };
+    } else {
+      previewBox.classList.remove('visible');
+      placeholder.classList.remove('hidden');
+    }
+  }
+
+  document.getElementById('image_url').addEventListener('input', function () {
+    updateImagePreview(this.value);
+  });
+
+  // ── Character Count ──────────────────────────────────────
+  document.getElementById('description').addEventListener('input', function () {
+    const counter = document.getElementById('desc_count');
+    const len     = this.value.length;
+    counter.textContent = `${len} characters`;
+    counter.classList.toggle('warn', len > 800);
+  });
+
+  // ── Image File Upload ────────────────────────────────────
+  document.getElementById('imageFileInput').addEventListener('change', async function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    const progress = document.getElementById('uploadProgress');
+    progress.classList.add('show');
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    try {
+      const res  = await fetch(`${API_BASE}/about/upload`, { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (data.success) {
+        document.getElementById('image_url').value = data.image_url;
+        updateImagePreview(data.image_url);
+        showToast('Image uploaded successfully!', 'success');
+      } else {
+        showToast(data.message || 'Upload failed.', 'error');
+      }
+    } catch (err) {
+      showToast('Upload failed. Check if the backend is running.', 'error');
+    } finally {
+      progress.classList.remove('show');
+    }
+  });
+
+  // ── Fetch & Prefill ──────────────────────────────────────
+  async function loadAboutData() {
+    try {
+      const res  = await fetch(`${API_BASE}/about`);
+      const data = await res.json();
+
+      if (data.success && data.data) {
+        const d = data.data;
+        document.getElementById('company_name').value = d.company_name || '';
+        document.getElementById('headline').value     = d.headline     || '';
+        document.getElementById('description').value  = d.description  || '';
+        document.getElementById('mission').value      = d.mission      || '';
+        document.getElementById('vision').value       = d.vision       || '';
+        document.getElementById('image_url').value    = d.image_url    || '';
+
+        // Update char count
+        const descLen = (d.description || '').length;
+        const counter = document.getElementById('desc_count');
+        counter.textContent = `${descLen} characters`;
+
+        // Update timestamp
+        document.getElementById('lastUpdatedTime').textContent = formatDate(d.updated_at);
+
+        // Show image preview
+        if (d.image_url) updateImagePreview(d.image_url);
+      }
+    } catch (err) {
+      showToast('Could not load data. Is the backend running on port 5000?', 'error');
+    } finally {
+      // Hide page loader
+      const loader = document.getElementById('pageLoader');
+      loader.classList.add('fade-out');
+      setTimeout(() => loader.remove(), 400);
+    }
+  }
+
+  // ── Form Submit ──────────────────────────────────────────
+  document.getElementById('cmsForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    clearErrors();
+
+    const payload = {
+      company_name: document.getElementById('company_name').value.trim(),
+      headline:     document.getElementById('headline').value.trim(),
+      description:  document.getElementById('description').value.trim(),
+      mission:      document.getElementById('mission').value.trim(),
+      vision:       document.getElementById('vision').value.trim(),
+      image_url:    document.getElementById('image_url').value.trim(),
+    };
+
+    // Client-side validation
+    let hasError = false;
+    const required = ['company_name', 'headline', 'description', 'mission', 'vision'];
+    required.forEach(field => {
+      if (!payload[field]) {
+        showError(field, 'This field is required.');
+        hasError = true;
+      }
+    });
+
+    if (payload.company_name.length > 255) {
+      showError('company_name', 'Must not exceed 255 characters.');
+      hasError = true;
+    }
+
+    if (payload.headline.length > 500) {
+      showError('headline', 'Must not exceed 500 characters.');
+      hasError = true;
+    }
+
+    if (hasError) {
+      showToast('Please fix the errors before saving.', 'error');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res  = await fetch(`${API_BASE}/about`, {
+        method:  'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        showToast('About page updated successfully! ✓', 'success');
+        if (data.data?.updated_at) {
+          document.getElementById('lastUpdatedTime').textContent = formatDate(data.data.updated_at);
+        }
+      } else {
+        // Show server-side validation errors
+        if (data.errors) {
+          data.errors.forEach(err => {
+            const match = err.match(/'(\w+)'/);
+            if (match) showError(match[1], err);
+          });
+        }
+        showToast(data.message || 'Update failed.', 'error');
+      }
+    } catch (err) {
+      showToast('Network error. Is the backend running?', 'error');
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  // ── Init ─────────────────────────────────────────────────
+  loadAboutData();
+</script>
+</body>
+</html>
